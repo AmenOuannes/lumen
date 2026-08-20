@@ -2,18 +2,22 @@ import { EventQueue } from '#/queue';
 import type { LumenEvent } from '#/types';
 
 function createEvent(overrides: Partial<LumenEvent> = {}): LumenEvent {
+
   return {
     traceId: 'trace-1',
-    provider: 'openai',
-    model: 'gpt-4o-mini',
-    promptTokens: 10,
-    completionTokens: 5,
-    totalTokens: 15,
-    costUsd: 0.0001,
-    latencyMs: 100,
-    status: 'success',
+    response: {
+      provider: 'openai',
+      model: 'gpt-4o-mini',
+      promptTokens: 10,
+      completionTokens: 5,
+      totalTokens: 15,
+      costUsd: 0.0001,
+      latencyMs: 100,
+      status: 'success',
+    },
     createdAt: new Date().toISOString(),
     ...overrides,
+    
   };
 }
 
