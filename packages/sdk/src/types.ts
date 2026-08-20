@@ -2,18 +2,21 @@ export type LumenProvider = 'openai' | 'anthropic' | 'gemini';
 
 export type LumenEventStatus = 'success' | 'error';
 
-export interface LLMClientResponse {
+export interface LLMRawResponse {
   provider: LumenProvider;
   model: string;
   promptTokens: number;
   completionTokens: number;
   totalTokens: number;
-  costUsd: number;
-  latencyMs: number;
   status: LumenEventStatus;
   errorMessage?: string;
   errorType?: string;
   metadata?: Record<string, unknown>;
+}
+
+export interface LLMClientResponse extends LLMRawResponse {
+  costUsd: number;
+  latencyMs: number;
 }
 
 export interface LumenEvent {

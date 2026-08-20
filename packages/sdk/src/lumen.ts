@@ -50,7 +50,6 @@ export class Lumen {
       const response = await original(args);
       const latencyMs = Date.now() - startedAt;
 
-      // Event recording will be added in the next step.
       void latencyMs;
 
       return response;
