@@ -1,5 +1,5 @@
-import { EventQueue } from './queue';
-import type { LumenEvent } from './types';
+import { EventQueue } from '#/queue';
+import type { LumenEvent } from '#/types';
 
 function createEvent(overrides: Partial<LumenEvent> = {}): LumenEvent {
   return {

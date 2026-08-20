@@ -36,6 +36,10 @@
     // Recommended Options
     "strict": true,
     "jsx": "react-jsx",
+    "paths": {
+      "#/*": ["./src/*"]
+    },
+
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
@@ -43,5 +47,6 @@
     "skipLibCheck": true,
 
     "esModuleInterop": true,
-  }
+  },
+  "exclude": ["node_modules", "dist"]
 }
