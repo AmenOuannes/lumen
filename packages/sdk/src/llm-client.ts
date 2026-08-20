@@ -10,4 +10,7 @@ export interface LLMClient{
 
     generateResponse(args : LLMGenerateArgs): Promise<LLMRawResponse>;
 
+    normalizeSuccessResponse(response: unknown): LLMRawResponse;
+
+    computeCost(raw: LLMRawResponse): number;
 }
