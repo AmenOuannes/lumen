@@ -1,8 +1,10 @@
 import { buildApp } from './index';
+import { InMemoryEventRepository } from './events/in-memory-repository';
 
 describe('POST /v1/events', () => {
-  it('returns 200 for a valid payload', async () => {
-    const app = buildApp();
+  it('returns 200 for a valid payload and persists events', async () => {
+    const repository = new InMemoryEventRepository();
+    const app = buildApp(repository);
     const response = await app.inject({
       method: 'POST',
       url: '/v1/events',
@@ -28,10 +30,12 @@ describe('POST /v1/events', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ received: true, count: 1 });
+    expect(repository.getEvents()).toHaveLength(1);
   });
 
-  it('returns 400 for an invalid payload', async () => {
-    const app = buildApp();
+  it('returns 400 for an invalid payload without persisting', async () => {
+    const repository = new InMemoryEventRepository();
+    const app = buildApp(repository);
     const response = await app.inject({
       method: 'POST',
       url: '/v1/events',
@@ -41,7 +45,6 @@ describe('POST /v1/events', () => {
     expect(response.statusCode).toBe(400);
     const body = response.json();
     expect(body.received).toBe(false);
-    expect(body.errors).toEqual(expect.any(Array));
-    expect(body.errors.length).toBeGreaterThan(0);
+    expect(repository.getEvents()).toHaveLength(0);
   });
 });

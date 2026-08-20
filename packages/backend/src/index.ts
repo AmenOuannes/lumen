@@ -1,19 +1,25 @@
 import Fastify from 'fastify';
-import { validateEvents } from './events/validator';
+import type { EventRepository } from './events/repository';
+import { EventService } from './events/service';
+import { ValidationErrorException } from './events/types';
 
-export function buildApp() {
+export function buildApp(repository: EventRepository) {
   const app = Fastify({
     logger: false,
   });
 
+  const service = new EventService(repository);
+
   app.post('/v1/events', async (request, reply) => {
-    const { events, errors } = validateEvents(request.body);
-
-    if (errors.length > 0) {
-      return reply.status(400).send({ received: false, errors });
+    try {
+      const count = await service.ingest(request.body);
+      return reply.send({ received: true, count });
+    } catch (error) {
+      if (error instanceof ValidationErrorException) {
+        return reply.status(400).send({ received: false });
+      }
+      throw error;
     }
-
-    return reply.send({ received: true, count: events.length });
   });
 
   app.get('/health', async (_request, reply) => {

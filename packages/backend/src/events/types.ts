@@ -22,12 +22,13 @@ export interface IngestEventsRequest {
   events: LumenEvent[];
 }
 
-export interface IngestEventsResponse {
-  received: boolean;
-  count: number;
-}
-
 export interface ValidationError {
   field: string;
   message: string;
+}
+
+export class ValidationErrorException extends Error {
+  constructor(public readonly errors: ValidationError[]) {
+    super('Invalid event payload');
+  }
 }
