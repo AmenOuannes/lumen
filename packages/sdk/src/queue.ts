@@ -1,5 +1,12 @@
 import type { LumenEvent } from './types';
 
+export const DEFAULT_FLUSH_INTERVAL_MS = 1000;
+export const DEFAULT_MAX_BATCH_SIZE = 50;
+export const DEFAULT_MAX_QUEUE_SIZE = 1000;
+export const DEFAULT_MAX_RETRIES = 2;
+export const INITIAL_RETRY_AFTER_MS = 100;
+export const MAX_RETRY_AFTER_MS = 2000;
+
 export interface EventQueueOptions {
   sendBatch: (events: LumenEvent[]) => Promise<void>;
   flushIntervalMs?: number | undefined;
@@ -17,18 +24,19 @@ export class EventQueue {
   private maxRetries: number;
   private sendBatch: (events: LumenEvent[]) => Promise<void>;
   private debug: boolean;
+
   private timer: ReturnType<typeof setInterval> | null = null;
+  private retryTimeout: ReturnType<typeof setTimeout> | null = null;
   private retryCount = 0;
-  private retryAfterMs = 1000;
-  private nextFlushAllowedAt = 0;
+  private retryAfterMs = INITIAL_RETRY_AFTER_MS;
   private isFlushing = false;
 
   constructor(options: EventQueueOptions) {
     this.sendBatch = options.sendBatch;
-    this.flushIntervalMs = options.flushIntervalMs ?? 500;
-    this.maxBatchSize = options.maxBatchSize ?? 50;
-    this.maxQueueSize = options.maxQueueSize ?? 1000;
-    this.maxRetries = options.maxRetries ?? 5;
+    this.flushIntervalMs = options.flushIntervalMs ?? DEFAULT_FLUSH_INTERVAL_MS;
+    this.maxBatchSize = options.maxBatchSize ?? DEFAULT_MAX_BATCH_SIZE;
+    this.maxQueueSize = options.maxQueueSize ?? DEFAULT_MAX_QUEUE_SIZE;
+    this.maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
     this.debug = options.debug ?? false;
   }
 
@@ -41,6 +49,10 @@ export class EventQueue {
     if (this.timer) {
       clearInterval(this.timer);
       this.timer = null;
+    }
+    if (this.retryTimeout) {
+      clearTimeout(this.retryTimeout);
+      this.retryTimeout = null;
     }
     await this.flush();
   }
@@ -64,20 +76,26 @@ export class EventQueue {
   }
 
   private scheduleRetry(): void {
-    this.nextFlushAllowedAt = Date.now() + this.retryAfterMs;
-    this.retryAfterMs *= 2;
+    const delay = this.retryAfterMs;
+    this.retryAfterMs = Math.min(this.retryAfterMs * 2, MAX_RETRY_AFTER_MS);
     this.retryCount += 1;
+    this.retryTimeout = setTimeout(() => {
+      this.retryTimeout = null;
+      this.flush();
+    }, delay);
   }
 
   private resetRetry(): void {
     this.retryCount = 0;
-    this.retryAfterMs = 1000;
-    this.nextFlushAllowedAt = 0;
+    this.retryAfterMs = INITIAL_RETRY_AFTER_MS;
+    if (this.retryTimeout) {
+      clearTimeout(this.retryTimeout);
+      this.retryTimeout = null;
+    }
   }
 
   private async flush(): Promise<void> {
     if (this.isFlushing || this.items.length === 0) return;
-    if (Date.now() < this.nextFlushAllowedAt) return;
 
     this.isFlushing = true;
     const batch = this.items.splice(0, this.maxBatchSize);

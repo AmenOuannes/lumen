@@ -1,4 +1,4 @@
-import { EventQueue } from '#/queue';
+import { EventQueue, INITIAL_RETRY_AFTER_MS } from '#/queue';
 import type { LumenEvent } from '#/types';
 
 function createEvent(overrides: Partial<LumenEvent> = {}): LumenEvent {
@@ -87,16 +87,10 @@ describe('EventQueue', () => {
     await jest.advanceTimersByTimeAsync(0);
     expect(sendBatch).toHaveBeenCalledTimes(1);
 
-    await jest.advanceTimersByTimeAsync(500);
-    expect(sendBatch).toHaveBeenCalledTimes(1);
-
-    await jest.advanceTimersByTimeAsync(500);
+    await jest.advanceTimersByTimeAsync(INITIAL_RETRY_AFTER_MS);
     expect(sendBatch).toHaveBeenCalledTimes(2);
 
-    await jest.advanceTimersByTimeAsync(1000);
-    expect(sendBatch).toHaveBeenCalledTimes(2);
-
-    await jest.advanceTimersByTimeAsync(1000);
+    await jest.advanceTimersByTimeAsync(INITIAL_RETRY_AFTER_MS * 2);
     expect(sendBatch).toHaveBeenCalledTimes(3);
 
     queue.stop();
@@ -117,9 +111,8 @@ describe('EventQueue', () => {
     queue.enqueue(createEvent());
     await jest.advanceTimersByTimeAsync(0);
 
-    await jest.advanceTimersByTimeAsync(1000);
-    await jest.advanceTimersByTimeAsync(2000);
-    await jest.advanceTimersByTimeAsync(4000);
+    await jest.advanceTimersByTimeAsync(INITIAL_RETRY_AFTER_MS);
+    await jest.advanceTimersByTimeAsync(INITIAL_RETRY_AFTER_MS * 2);
 
     expect(sendBatch).toHaveBeenCalledTimes(3);
 
