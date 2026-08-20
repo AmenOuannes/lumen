@@ -1,24 +1,24 @@
 import Fastify from 'fastify';
+import { validateEvents } from './events/validator';
 
-const PORT = Number(process.env.PORT ?? '3001');
+export function buildApp() {
+  const app = Fastify({
+    logger: false,
+  });
 
-const app = Fastify({
-  logger: true,
-});
+  app.post('/v1/events', async (request, reply) => {
+    const { events, errors } = validateEvents(request.body);
 
-app.post('/v1/events', async (request, reply) => {
-  const body = request.body as { events?: unknown[] };
-  request.log.info({ events: body.events }, 'Received events');
-  return reply.send({ received: true, count: body.events?.length ?? 0 });
-});
+    if (errors.length > 0) {
+      return reply.status(400).send({ received: false, errors });
+    }
 
-app.get('/health', async (_request, reply) => {
-  return reply.send({ status: 'ok' });
-});
+    return reply.send({ received: true, count: events.length });
+  });
 
-app.listen({ port: PORT, host: '0.0.0.0' }, (error) => {
-  if (error) {
-    app.log.error(error);
-    process.exit(1);
-  }
-});
+  app.get('/health', async (_request, reply) => {
+    return reply.send({ status: 'ok' });
+  });
+
+  return app;
+}
