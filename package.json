@@ -1,0 +1,17 @@
+{
+  "name": "@lumen/root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lumen monorepo root",
+  "workspaces": [
+    "packages/sdk",
+    "packages/backend"
+  ],
+  "scripts": {
+    "sdk:dev": "npm run dev --workspace=packages/sdk",
+    "sdk:test": "npm test --workspace=packages/sdk",
+    "sdk:build": "npm run build --workspace=packages/sdk",
+    "backend:dev": "npm run dev --workspace=packages/backend",
+    "backend:build": "npm run build --workspace=packages/backend"
+  }
+}
