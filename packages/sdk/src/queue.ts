@@ -2,11 +2,11 @@ import type { LumenEvent } from './types';
 
 export interface EventQueueOptions {
   sendBatch: (events: LumenEvent[]) => Promise<void>;
-  flushIntervalMs?: number;
-  maxBatchSize?: number;
-  maxQueueSize?: number;
-  maxRetries?: number;
-  debug?: boolean;
+  flushIntervalMs?: number | undefined;
+  maxBatchSize?: number | undefined;
+  maxQueueSize?: number | undefined;
+  maxRetries?: number | undefined;
+  debug?: boolean | undefined;
 }
 
 export class EventQueue {

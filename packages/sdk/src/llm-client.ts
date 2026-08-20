@@ -1,4 +1,4 @@
-import type { LLMRawResponse, LumenProvider } from "./types.ts";
+import type { LLMRawResponse, LumenProvider } from "./types";
 
 export interface LLMGenerateArgs {
     model: string;
