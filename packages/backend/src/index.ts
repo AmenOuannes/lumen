@@ -5,7 +5,16 @@ import { ValidationErrorException } from './events/types';
 
 export function buildApp(repository: EventRepository) {
   const app = Fastify({
-    logger: false,
+    logger: {
+      transport: {
+        target: 'pino-pretty',
+        options: {
+          colorize: true,
+          translateTime: 'SYS:standard',
+          ignore: 'pid,hostname',
+        },
+      },
+    },
   });
 
   const service = new EventService(repository);
