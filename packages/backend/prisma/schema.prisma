@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Event {
+  id                String   @id @default(uuid())
+  traceId           String
+  spanId            String?
+  parentSpanId      String?
+  provider          String
+  model             String
+  promptTokens      Int
+  completionTokens  Int
+  totalTokens       Int
+  costUsd           Float
+  latencyMs         Int
+  status            String
+  errorMessage      String?
+  errorType         String?
+  metadata          Json?
+  createdAt         String
+  receivedAt        DateTime @default(now())
+}

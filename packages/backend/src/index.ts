@@ -1,24 +1,39 @@
 import Fastify from 'fastify';
+import type { EventRepository } from './events/repository';
+import { EventService } from './events/service';
+import { ValidationErrorException } from './events/types';
 
-const PORT = Number(process.env.PORT ?? '3001');
+export function buildApp(repository: EventRepository) {
+  const app = Fastify({
+    logger: {
+      transport: {
+        target: 'pino-pretty',
+        options: {
+          colorize: true,
+          translateTime: 'SYS:standard',
+          ignore: 'pid,hostname',
+        },
+      },
+    },
+  });
 
-const app = Fastify({
-  logger: true,
-});
+  const service = new EventService(repository);
 
-app.post('/v1/events', async (request, reply) => {
-  const body = request.body as { events?: unknown[] };
-  request.log.info({ events: body.events }, 'Received events');
-  return reply.send({ received: true, count: body.events?.length ?? 0 });
-});
+  app.post('/v1/events', async (request, reply) => {
+    try {
+      const count = await service.ingest(request.body);
+      return reply.send({ received: true, count });
+    } catch (error) {
+      if (error instanceof ValidationErrorException) {
+        return reply.status(400).send({ received: false });
+      }
+      throw error;
+    }
+  });
 
-app.get('/health', async (_request, reply) => {
-  return reply.send({ status: 'ok' });
-});
+  app.get('/health', async (_request, reply) => {
+    return reply.send({ status: 'ok' });
+  });
 
-app.listen({ port: PORT, host: '0.0.0.0' }, (error) => {
-  if (error) {
-    app.log.error(error);
-    process.exit(1);
-  }
-});
+  return app;
+}
