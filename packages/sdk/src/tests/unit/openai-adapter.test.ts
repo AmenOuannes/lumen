@@ -67,6 +67,15 @@ describe('OpenAIAdapter', () => {
 
       expect(cost).toBe(0);
     });
+
+    it('normalizes dated model IDs before pricing lookup', () => {
+      const adapter = new OpenAIAdapter({
+        chat: { completions: { create: jest.fn() } },
+      });
+      const cost = adapter.computeCost(rawResponse({ model: 'gpt-4o-mini-2024-07-18' }));
+
+      expect(cost).toBe(10 * 0.00000015 + 5 * 0.0000006);
+    });
   });
 
   describe('generateResponse', () => {

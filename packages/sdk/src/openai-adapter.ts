@@ -1,6 +1,11 @@
 import type { LLMClient, LLMGenerateArgs } from './llm-client';
 import type { LLMRawResponse, LumenProvider } from './types';
 
+const PRICES: Record<string, { prompt: number; completion: number }> = {
+  'gpt-4o-mini': { prompt: 0.00000015, completion: 0.0000006 },
+  'gpt-4o': { prompt: 0.0000025, completion: 0.00001 },
+};
+
 interface OpenAIResponse {
   model: string;
   usage?: {
@@ -51,7 +56,8 @@ export class OpenAIAdapter implements LLMClient {
   }
 
   computeCost(raw: LLMRawResponse): number {
-    const pricing = this.getPricing(raw.model);
+    const baseModel = this.getBaseModelName(raw.model);
+    const pricing = this.getPricing(baseModel);
     return raw.promptTokens * pricing.prompt + raw.completionTokens * pricing.completion;
   }
 
@@ -69,11 +75,17 @@ export class OpenAIAdapter implements LLMClient {
   }
 
   private getPricing(model: string): { prompt: number; completion: number } {
-    const prices: Record<string, { prompt: number; completion: number }> = {
-      'gpt-4o-mini': { prompt: 0.00000015, completion: 0.0000006 },
-      'gpt-4o': { prompt: 0.0000025, completion: 0.00001 },
-    };
-    return prices[model] ?? { prompt: 0, completion: 0 };
+    return PRICES[model] ?? { prompt: 0, completion: 0 };
+  }
+
+  private getBaseModelName(model: string): string {
+    const knownBases = Object.keys(PRICES).sort((a, b) => b.length - a.length);
+    for (const base of knownBases) {
+      if (model === base || model.startsWith(`${base}-`)) {
+        return base;
+      }
+    }
+    return model;
   }
 }
 

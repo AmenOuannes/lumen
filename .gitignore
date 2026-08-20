@@ -8,6 +8,12 @@ dist/
 build/
 *.tsbuildinfo
 
+# Example build artifacts
+packages/sdk/examples/*.js
+packages/sdk/examples/*.d.ts
+packages/sdk/examples/*.js.map
+packages/sdk/examples/*.d.ts.map
+
 # Environment files
 .env
 .env.local
