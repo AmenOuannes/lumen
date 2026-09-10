@@ -5,7 +5,8 @@
   "description": "Lumen monorepo root",
   "workspaces": [
     "packages/sdk",
-    "packages/backend"
+    "packages/backend",
+    "packages/dashboard"
   ],
   "scripts": {
     "sdk:dev": "npm run dev --workspace=packages/sdk",
@@ -13,6 +14,8 @@
     "sdk:build": "npm run build --workspace=packages/sdk",
     "backend:dev": "npm run dev --workspace=packages/backend",
     "backend:build": "npm run build --workspace=packages/backend",
-    "backend:test": "npm test --workspace=packages/backend"
+    "backend:test": "npm test --workspace=packages/backend",
+    "dashboard:dev": "npm run dev --workspace=packages/dashboard",
+    "dashboard:build": "npm run build --workspace=packages/dashboard"
   }
 }
