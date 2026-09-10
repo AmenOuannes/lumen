@@ -22,6 +22,14 @@ export interface IngestEventsRequest {
   events: LumenEvent[];
 }
 
+export interface MetricsSummary {
+  totalEvents: number;
+  totalCostUsd: number;
+  avgLatencyMs: number;
+  errorRate: number;
+  totalTokens: number;
+}
+
 export interface ValidationError {
   field: string;
   message: string;
