@@ -10,8 +10,7 @@ export function SummaryCards() {
   if (error) {
     return (
       <p style={{ color: 'var(--error)', fontSize: 13 }}>
-        Could not load metrics: {error}. Is the backend running on{' '}
-        {process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}?
+        Could not load metrics: {error}. Is the backend running on the configured LUMEN_API_URL?
       </p>
     );
   }
