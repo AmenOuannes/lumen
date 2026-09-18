@@ -46,6 +46,8 @@ function validateEvent(event: unknown, index: number): ValidationError[] {
   const createdAt = (event as Record<string, unknown>).createdAt;
   if (typeof createdAt !== 'string') {
     errors.push({ field: `${prefix}.createdAt`, message: 'createdAt must be a string' });
+  } else if (Number.isNaN(Date.parse(createdAt))) {
+    errors.push({ field: `${prefix}.createdAt`, message: 'createdAt must be an ISO date' });
   }
 
   return errors;

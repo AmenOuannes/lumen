@@ -23,6 +23,11 @@ model Event {
   errorMessage      String?
   errorType         String?
   metadata          Json?
-  createdAt         String
+  createdAt         DateTime
   receivedAt        DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([provider])
+  @@index([model])
+  @@index([status])
 }
