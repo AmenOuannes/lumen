@@ -45,12 +45,18 @@ const response = await openai.chat.completions.create({
 
 ```bash
 cd lumen
-pnpm install
+export LUMEN_API_KEY=replace-with-a-long-random-secret
+export LUMEN_API_URL=http://localhost:3001
+export LUMEN_CORS_ORIGIN=http://localhost:3000
+npm install
 docker-compose up -d
-cd packages/backend && pnpm prisma migrate dev
-pnpm --filter backend dev   # http://localhost:3001
-pnpm --filter dashboard dev # http://localhost:3000
+npx prisma migrate dev --schema packages/backend/prisma/schema.prisma
+npm run backend:dev         # http://localhost:3001
+npm run dashboard:dev       # http://localhost:3000
 ```
+
+The backend requires `Authorization: Bearer $LUMEN_API_KEY` for all `/v1/*`
+requests. `/health` remains public.
 
 ---
 
