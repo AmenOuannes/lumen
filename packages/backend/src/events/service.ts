@@ -1,5 +1,11 @@
 import type { EventRepository } from './repository';
-import type { LumenEvent, MetricsSummary } from './types';
+import type {
+  EventFilters,
+  EventPage,
+  EventPagination,
+  LumenEvent,
+  MetricsSummary,
+} from './types';
 import { ValidationErrorException } from './types';
 import { validateEvents } from './validator';
 
@@ -19,10 +25,15 @@ export class EventService {
   }
 
   async findRecent(limit: number): Promise<LumenEvent[]> {
-    return this.repository.findRecent(limit);
+    const page = await this.repository.findMany({}, { limit, offset: 0 });
+    return page.events;
   }
 
-  async summarize(): Promise<MetricsSummary> {
-    return this.repository.summarize();
+  async findMany(filters: EventFilters, pagination: EventPagination): Promise<EventPage> {
+    return this.repository.findMany(filters, pagination);
+  }
+
+  async summarize(filters: EventFilters = {}, groupBy?: 'model'): Promise<MetricsSummary> {
+    return this.repository.summarize(filters, groupBy);
   }
 }

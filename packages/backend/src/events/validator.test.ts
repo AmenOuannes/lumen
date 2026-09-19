@@ -76,6 +76,15 @@ describe('validateEvents', () => {
     });
   });
 
+  it('rejects an invalid creation date', () => {
+    const { errors } = validateEvents({ events: [createEvent({ createdAt: 'not-a-date' })] });
+
+    expect(errors).toContainEqual({
+      field: 'events[0].createdAt',
+      message: 'createdAt must be an ISO date',
+    });
+  });
+
   it('rejects non-numeric token fields', () => {
     const { errors } = validateEvents({
       events: [createEvent({ response: { ...createEvent().response, promptTokens: '10' as unknown as number } })],

@@ -28,6 +28,27 @@ export interface MetricsSummary {
   avgLatencyMs: number;
   errorRate: number;
   totalTokens: number;
+  groups?: Record<string, MetricsSummary>;
+}
+
+export type EventStatus = LumenEvent['response']['status'];
+
+export interface EventFilters {
+  provider?: string;
+  model?: string;
+  status?: EventStatus;
+  from?: Date;
+  to?: Date;
+}
+
+export interface EventPagination {
+  limit: number;
+  offset: number;
+}
+
+export interface EventPage {
+  events: LumenEvent[];
+  total: number;
 }
 
 export interface ValidationError {

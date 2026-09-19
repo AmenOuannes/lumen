@@ -1,7 +1,13 @@
-import type { LumenEvent, MetricsSummary } from './types';
+import type {
+  EventFilters,
+  EventPage,
+  EventPagination,
+  LumenEvent,
+  MetricsSummary,
+} from './types';
 
 export interface EventRepository {
   saveMany(events: LumenEvent[]): Promise<void>;
-  findRecent(limit: number): Promise<LumenEvent[]>;
-  summarize(): Promise<MetricsSummary>;
+  findMany(filters: EventFilters, pagination: EventPagination): Promise<EventPage>;
+  summarize(filters?: EventFilters, groupBy?: 'model'): Promise<MetricsSummary>;
 }

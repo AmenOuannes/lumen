@@ -4,6 +4,11 @@ import { InMemoryEventRepository } from './events/in-memory-repository';
 import { PrismaEventRepository } from './events/prisma-repository';
 
 const PORT = Number(process.env.PORT ?? '3001');
+const API_KEY = process.env.LUMEN_API_KEY;
+
+if (!API_KEY) {
+  throw new Error('LUMEN_API_KEY must be configured');
+}
 
 function createRepository() {
   if (!process.env.DATABASE_URL) {
@@ -16,7 +21,10 @@ function createRepository() {
 }
 
 const repository = createRepository();
-const app = buildApp(repository);
+const app = buildApp(repository, {
+  apiKey: API_KEY,
+  corsOrigin: process.env.LUMEN_CORS_ORIGIN,
+});
 
 app.listen({ port: PORT, host: '0.0.0.0' }, (error) => {
   if (error) {
