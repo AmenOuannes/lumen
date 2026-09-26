@@ -1,4 +1,4 @@
-import type { LumenEvent } from './types';
+import type { LumenEvent } from './types.js';
 
 export const DEFAULT_FLUSH_INTERVAL_MS = 1000;
 export const DEFAULT_MAX_BATCH_SIZE = 50;

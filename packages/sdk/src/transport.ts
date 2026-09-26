@@ -1,4 +1,4 @@
-import type { LumenEvent } from './types';
+import type { LumenEvent } from './types.js';
 
 export interface HttpTransportOptions {
   apiUrl: string;

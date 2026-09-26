@@ -1,5 +1,5 @@
-import type { LLMClient, LLMGenerateArgs } from './llm-client';
-import type { LLMRawResponse, LumenProvider } from './types';
+import type { LLMClient, LLMGenerateArgs } from './llm-client.js';
+import type { LLMRawResponse, LumenProvider } from './types.js';
 
 const PRICES: Record<string, { prompt: number; completion: number }> = {
   'gpt-4o-mini': { prompt: 0.00000015, completion: 0.0000006 },
