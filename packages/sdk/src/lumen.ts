@@ -4,14 +4,6 @@ import { adapters } from './adapters/index.js';
 import type { LLMClient } from './llm-client.js';
 import type { LumenConfig, LumenEvent, LLMClientResponse } from './types.js';
 
-interface OpenAICompatibleClient {
-  chat: {
-    completions: {
-      create: (args: Record<string, unknown>) => Promise<unknown>;
-    };
-  };
-}
-
 export class Lumen {
   private transport: HttpTransport;
   private eventQueue: EventQueue;
@@ -36,26 +28,18 @@ export class Lumen {
 
   wrap<T>(provider: T): T {
     const adapter = this.createAdapter(provider);
-    const openAIProvider = provider as OpenAICompatibleClient;
-    const original = openAIProvider.chat.completions.create.bind(
-      openAIProvider.chat.completions,
-    );
-
-    openAIProvider.chat.completions.create = async (args) => {
-      const startedAt = performance.now();
-      try {
-        const response = await original(args);
+    return adapter.wrap(
+      provider,
+      () => performance.now(),
+      (response, startedAt) => {
         const latencyMs = Math.round(performance.now() - startedAt);
         this.enqueue(this.buildSuccessResponse(adapter, response, latencyMs));
-        return response;
-      } catch (error) {
+      },
+      (error, startedAt) => {
         const latencyMs = Math.round(performance.now() - startedAt);
         this.enqueue(this.buildErrorResponse(adapter, error, latencyMs));
-        throw error;
-      }
-    };
-
-    return provider;
+      },
+    );
   }
 
   private createAdapter(provider: unknown): LLMClient {

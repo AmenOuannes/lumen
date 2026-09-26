@@ -30,6 +30,28 @@ export class OpenAIAdapter implements LLMClient {
 
   constructor(private client: OpenAIClient) {}
 
+  wrap<T>(
+    provider: T,
+    onStart: () => number,
+    onSuccess: (response: unknown, startedAt: number) => void,
+    onError: (error: unknown, startedAt: number) => void,
+  ): T {
+    const client = provider as OpenAIClient;
+    const original = client.chat.completions.create.bind(client.chat.completions);
+    client.chat.completions.create = async (args) => {
+      const startedAt = onStart();
+      try {
+        const response = await original(args);
+        onSuccess(response, startedAt);
+        return response;
+      } catch (error) {
+        onError(error, startedAt);
+        throw error;
+      }
+    };
+    return provider;
+  }
+
   static supports(provider: unknown): boolean {
     return (
       typeof provider === 'object' &&

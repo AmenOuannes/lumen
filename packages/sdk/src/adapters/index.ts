@@ -1,4 +1,6 @@
 import { OpenAIAdapter } from '../openai-adapter.js';
+import { AnthropicAdapter } from '../anthropic-adapter.js';
+import { GeminiAdapter } from '../gemini-adapter.js';
 import type { LLMClient } from '../llm-client.js';
 
 export interface AdapterFactory {
@@ -6,4 +8,4 @@ export interface AdapterFactory {
   create(provider: unknown): LLMClient;
 }
 
-export const adapters: AdapterFactory[] = [OpenAIAdapter];
+export const adapters: AdapterFactory[] = [OpenAIAdapter, AnthropicAdapter, GeminiAdapter];

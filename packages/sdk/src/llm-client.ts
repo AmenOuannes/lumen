@@ -8,6 +8,13 @@ export interface LLMGenerateArgs {
 export interface LLMClient{
     provider: LumenProvider;
 
+    wrap<T>(
+        provider: T,
+        onStart: () => number,
+        onSuccess: (response: unknown, startedAt: number) => void,
+        onError: (error: unknown, startedAt: number) => void,
+    ): T;
+
     generateResponse(args : LLMGenerateArgs): Promise<LLMRawResponse>;
 
     normalizeSuccessResponse(response: unknown): LLMRawResponse;
