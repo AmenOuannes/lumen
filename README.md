@@ -1,6 +1,6 @@
 # Lumen — LLM Observability Platform
 
-> A lightweight, open-source alternative to LangSmith and Logfire. Lumen intercepts LLM API calls and logs latency, token usage, cost, and errors — then visualizes everything in a real-time dashboard.
+> A lightweight, open-source alternative to LangSmith and Logfire. Lumen intercepts LLM API calls and logs latency, token usage, cost, and errors — then visualizes everything in a dashboard.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
@@ -10,7 +10,7 @@
 
 - **Auto-instrumentation** — wrap your OpenAI, Anthropic, or Gemini client in one line
 - **Non-blocking SDK** — events are batched and sent asynchronously; your app is never slowed down
-- **Real-time dashboard** — live cost, latency, token usage, and error rate charts
+- **Dashboard metrics** — cost, latency, token usage, and error rate charts refreshed through HTTP polling
 - **Cost tracking** — per-model pricing with automatic cost calculation
 - **Resilient by design** — exponential backoff, graceful degradation, and zero impact on the host app
 - **Self-hostable** — run everything locally with Docker Compose
@@ -73,7 +73,7 @@ Lumen Backend (Node.js)    ← ingests events, serves metrics
    │
    ├──▶ PostgreSQL        ← persistent trace storage
    │
-   └──▶ Redis → WebSocket ← real-time dashboard updates
+   └──▶ Dashboard          ← metrics refreshed through HTTP polling
 ```
 
 ---
@@ -83,7 +83,7 @@ Lumen Backend (Node.js)    ← ingests events, serves metrics
 | Package | Description |
 |---|---|
 | [`packages/sdk`](./packages/sdk) | TypeScript SDK for instrumenting LLM calls |
-| [`packages/backend`](./packages/backend) | Fastify API + WebSocket server |
+| [`packages/backend`](./packages/backend) | Fastify API for event ingestion and metrics |
 | [`packages/dashboard`](./packages/dashboard) | Next.js 15 dashboard |
 
 ---
