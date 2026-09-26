@@ -1,8 +1,8 @@
-import { HttpTransport } from './transport';
-import { EventQueue } from './queue';
-import { adapters } from './adapters';
-import type { LLMClient } from './llm-client';
-import type { LumenConfig, LumenEvent, LLMClientResponse } from './types';
+import { HttpTransport } from './transport.js';
+import { EventQueue } from './queue.js';
+import { adapters } from './adapters/index.js';
+import type { LLMClient } from './llm-client.js';
+import type { LumenConfig, LumenEvent, LLMClientResponse } from './types.js';
 
 interface OpenAICompatibleClient {
   chat: {
@@ -107,4 +107,3 @@ export class Lumen {
     };
   }
 }
-

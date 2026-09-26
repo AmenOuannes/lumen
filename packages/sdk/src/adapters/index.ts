@@ -1,5 +1,5 @@
-import { OpenAIAdapter } from '../openai-adapter';
-import type { LLMClient } from '../llm-client';
+import { OpenAIAdapter } from '../openai-adapter.js';
+import type { LLMClient } from '../llm-client.js';
 
 export interface AdapterFactory {
   supports(provider: unknown): boolean;
