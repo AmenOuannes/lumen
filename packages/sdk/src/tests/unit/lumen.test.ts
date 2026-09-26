@@ -13,6 +13,18 @@ function createOpenAIClient(response: unknown) {
   };
 }
 
+function createAnthropicClient(response: unknown) {
+  return {
+    messages: { create: jest.fn().mockResolvedValue(response) },
+  };
+}
+
+function createGeminiClient(response: unknown) {
+  return {
+    models: { generateContent: jest.fn().mockResolvedValue(response) },
+  };
+}
+
 describe('Lumen', () => {
   let lumen: Lumen;
   let originalFetch: typeof fetch;
@@ -92,5 +104,28 @@ describe('Lumen', () => {
     expect(event.response.latencyMs).toBeGreaterThanOrEqual(0);
     expect(event.traceId).toBeDefined();
     expect(event.createdAt).toBeDefined();
+  });
+
+  it.each([
+    [
+      'Anthropic',
+      createAnthropicClient({ model: 'claude-3-5-sonnet', usage: { input_tokens: 2, output_tokens: 3 } }),
+      'anthropic',
+      (client: ReturnType<typeof createAnthropicClient>) => client.messages.create({ model: 'claude-3-5-sonnet' }),
+    ],
+    [
+      'Gemini',
+      createGeminiClient({ modelVersion: 'gemini-2.5-flash', usageMetadata: { promptTokenCount: 2, candidatesTokenCount: 3 } }),
+      'gemini',
+      (client: ReturnType<typeof createGeminiClient>) => client.models.generateContent({ model: 'gemini-2.5-flash' }),
+    ],
+  ])('wraps %s clients and records the provider', async (_name, client, provider, call) => {
+    lumen = new Lumen({ apiKey: 'test-key' });
+    lumen.wrap(client);
+    await call(client);
+
+    expect(enqueueSpy).toHaveBeenCalledWith(expect.objectContaining({
+      response: expect.objectContaining({ provider }),
+    }));
   });
 });
