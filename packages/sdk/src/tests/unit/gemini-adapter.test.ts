@@ -8,7 +8,9 @@ function createClient(response: unknown) {
 
 describe('GeminiAdapter', () => {
   it('detects modern @google/genai clients', () => {
-    expect(GeminiAdapter.supports({ models: { generateContent: jest.fn() } })).toBe(true);
+    expect(
+      GeminiAdapter.supports({ models: { generateContent: jest.fn() } }),
+    ).toBe(true);
     expect(GeminiAdapter.supports({ generateContent: jest.fn() })).toBe(false);
   });
 
@@ -24,7 +26,10 @@ describe('GeminiAdapter', () => {
       }),
     );
 
-    const response = await adapter.generateResponse({ model: 'gemini-2.5-flash', prompt: 'Hello' });
+    const response = await adapter.generateResponse({
+      model: 'gemini-2.5-flash',
+      prompt: 'Hello',
+    });
 
     expect(response).toEqual({
       provider: 'gemini',
@@ -47,6 +52,9 @@ describe('GeminiAdapter', () => {
       model: 'custom-model',
       contents: 'Hello',
     });
-    expect(adapter.normalizeSuccessResponse({ modelVersion: 'custom-model' }).totalTokens).toBe(0);
+    expect(
+      adapter.normalizeSuccessResponse({ modelVersion: 'custom-model' })
+        .totalTokens,
+    ).toBe(0);
   });
 });

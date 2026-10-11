@@ -72,7 +72,9 @@ describe('OpenAIAdapter', () => {
       const adapter = new OpenAIAdapter({
         chat: { completions: { create: jest.fn() } },
       });
-      const cost = adapter.computeCost(rawResponse({ model: 'gpt-4o-mini-2024-07-18' }));
+      const cost = adapter.computeCost(
+        rawResponse({ model: 'gpt-4o-mini-2024-07-18' }),
+      );
 
       expect(cost).toBe(10 * 0.00000015 + 5 * 0.0000006);
     });

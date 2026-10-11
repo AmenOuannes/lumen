@@ -1,5 +1,5 @@
-import { buildApp } from './index';
-import { InMemoryEventRepository } from './events/in-memory-repository';
+import { buildApp } from './index.js';
+import { InMemoryEventRepository } from './events/in-memory-repository.js';
 
 const auth = { authorization: 'Bearer test-key' };
 const options = { apiKey: 'test-key', logger: false } as const;
@@ -63,7 +63,11 @@ describe('GET /v1/events', () => {
     ]);
     const app = buildApp(repository, options);
 
-    const response = await app.inject({ method: 'GET', url: '/v1/events?limit=1', headers: auth });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/v1/events?limit=1',
+      headers: auth,
+    });
 
     expect(response.statusCode).toBe(200);
     const body = response.json();
@@ -73,10 +77,16 @@ describe('GET /v1/events', () => {
 
   it('defaults to 50 events when limit is missing or invalid', async () => {
     const repository = new InMemoryEventRepository();
-    await repository.saveMany([makeEvent('trace-1', '2026-01-01T00:00:00.000Z')]);
+    await repository.saveMany([
+      makeEvent('trace-1', '2026-01-01T00:00:00.000Z'),
+    ]);
     const app = buildApp(repository, options);
 
-    const response = await app.inject({ method: 'GET', url: '/v1/events?limit=abc', headers: auth });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/v1/events?limit=abc',
+      headers: auth,
+    });
 
     expect(response.statusCode).toBe(400);
   });
@@ -89,7 +99,11 @@ describe('GET /v1/events', () => {
     ]);
     const app = buildApp(repository, options);
 
-    const response = await app.inject({ method: 'GET', url: '/v1/events?limit=0', headers: auth });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/v1/events?limit=0',
+      headers: auth,
+    });
 
     expect(response.statusCode).toBe(400);
   });
@@ -97,12 +111,19 @@ describe('GET /v1/events', () => {
   it('rejects limit above 200', async () => {
     const repository = new InMemoryEventRepository();
     const events = Array.from({ length: 250 }, (_, i) =>
-      makeEvent(`trace-${i}`, new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString()),
+      makeEvent(
+        `trace-${i}`,
+        new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString(),
+      ),
     );
     await repository.saveMany(events);
     const app = buildApp(repository, options);
 
-    const response = await app.inject({ method: 'GET', url: '/v1/events?limit=9999', headers: auth });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/v1/events?limit=9999',
+      headers: auth,
+    });
 
     expect(response.statusCode).toBe(400);
   });
@@ -111,7 +132,9 @@ describe('GET /v1/events', () => {
     const repository = new InMemoryEventRepository();
     await repository.saveMany([
       makeEvent('trace-openai', '2026-01-01T00:00:00.000Z'),
-      makeEvent('trace-anthropic', '2026-01-02T00:00:00.000Z', { provider: 'anthropic' }),
+      makeEvent('trace-anthropic', '2026-01-02T00:00:00.000Z', {
+        provider: 'anthropic',
+      }),
       makeEvent('trace-error', '2026-01-03T00:00:00.000Z', { status: 'error' }),
     ]);
     const app = buildApp(repository, options);
@@ -146,7 +169,11 @@ describe('GET /v1/metrics/summary', () => {
     const repository = new InMemoryEventRepository();
     const app = buildApp(repository, options);
 
-    const response = await app.inject({ method: 'GET', url: '/v1/metrics/summary', headers: auth });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/v1/metrics/summary',
+      headers: auth,
+    });
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
@@ -161,7 +188,11 @@ describe('GET /v1/metrics/summary', () => {
   it('aggregates cost, latency, tokens, and error rate', async () => {
     const repository = new InMemoryEventRepository();
     await repository.saveMany([
-      makeEvent('trace-1', '2026-01-01T00:00:00.000Z', { costUsd: 0.5, latencyMs: 100, totalTokens: 10 }),
+      makeEvent('trace-1', '2026-01-01T00:00:00.000Z', {
+        costUsd: 0.5,
+        latencyMs: 100,
+        totalTokens: 10,
+      }),
       makeEvent('trace-2', '2026-01-01T00:00:01.000Z', {
         costUsd: 0.5,
         latencyMs: 300,
@@ -171,7 +202,11 @@ describe('GET /v1/metrics/summary', () => {
     ]);
     const app = buildApp(repository, options);
 
-    const response = await app.inject({ method: 'GET', url: '/v1/metrics/summary', headers: auth });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/v1/metrics/summary',
+      headers: auth,
+    });
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
@@ -213,11 +248,17 @@ describe('API key authentication', () => {
   it('rejects missing and invalid keys', async () => {
     const app = buildApp(new InMemoryEventRepository(), options);
 
-    await expect(app.inject({ method: 'GET', url: '/v1/events' })).resolves.toMatchObject({
+    await expect(
+      app.inject({ method: 'GET', url: '/v1/events' }),
+    ).resolves.toMatchObject({
       statusCode: 401,
     });
     await expect(
-      app.inject({ method: 'GET', url: '/v1/events', headers: { authorization: 'Bearer wrong-key' } }),
+      app.inject({
+        method: 'GET',
+        url: '/v1/events',
+        headers: { authorization: 'Bearer wrong-key' },
+      }),
     ).resolves.toMatchObject({ statusCode: 401 });
   });
 
@@ -233,10 +274,16 @@ describe('API key authentication', () => {
 describe('route error handling', () => {
   it('returns a sanitized 500 response for repository failures', async () => {
     const repository = new InMemoryEventRepository();
-    jest.spyOn(repository, 'findMany').mockRejectedValue(new Error('database password leaked'));
+    jest
+      .spyOn(repository, 'findMany')
+      .mockRejectedValue(new Error('database password leaked'));
     const app = buildApp(repository, options);
 
-    const response = await app.inject({ method: 'GET', url: '/v1/events', headers: auth });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/v1/events',
+      headers: auth,
+    });
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({ error: 'Internal Server Error' });

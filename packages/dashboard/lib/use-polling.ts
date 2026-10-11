@@ -8,8 +8,15 @@ interface AsyncState<T> {
   loading: boolean;
 }
 
-export function usePolling<T>(fetcher: () => Promise<T>, intervalMs: number): AsyncState<T> {
-  const [state, setState] = useState<AsyncState<T>>({ data: null, error: null, loading: true });
+export function usePolling<T>(
+  fetcher: () => Promise<T>,
+  intervalMs: number,
+): AsyncState<T> {
+  const [state, setState] = useState<AsyncState<T>>({
+    data: null,
+    error: null,
+    loading: true,
+  });
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
 

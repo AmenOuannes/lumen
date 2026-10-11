@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      LUMEN_API_KEY: ci-test-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate --schema packages/backend/prisma/schema.prisma
+      - run: npm run format:check
+      - run: npm run test:unit
+      - run: npm run test:integration
+      - run: npm run build
+      - run: docker compose config --quiet
+      - name: Build and start Docker stack
+        env:
+          LUMEN_API_KEY: ci-test-secret
+        run: docker compose up --build --detach
+      - name: Verify Docker stack
+        env:
+          LUMEN_API_KEY: ci-test-secret
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail http://localhost:3001/health && curl --fail http://localhost:3000; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              docker compose logs
+              exit 1
+            fi
+            sleep 2
+          done
+          curl --fail -H "Authorization: Bearer $LUMEN_API_KEY" \
+            http://localhost:3001/v1/metrics/summary
+          curl --fail --request POST \
+            -H "Authorization: Bearer $LUMEN_API_KEY" \
+            -H 'Content-Type: application/json' \
+            --data '{"events":[{"traceId":"ci-smoke-test","createdAt":"2026-10-11T00:00:00.000Z","response":{"provider":"ci","model":"smoke-test","promptTokens":1,"completionTokens":1,"totalTokens":2,"costUsd":0,"latencyMs":1,"status":"success"}}]}' \
+            http://localhost:3001/v1/events
+          curl --fail --silent http://localhost:3000/api/metrics/summary \
+            | jq --exit-status '.totalEvents >= 1'
+      - name: Stop Docker stack
+        if: always()
+        env:
+          LUMEN_API_KEY: ci-test-secret
+        run: docker compose down

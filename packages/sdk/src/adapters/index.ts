@@ -8,4 +8,8 @@ export interface AdapterFactory {
   create(provider: unknown): LLMClient;
 }
 
-export const adapters: AdapterFactory[] = [OpenAIAdapter, AnthropicAdapter, GeminiAdapter];
+export const adapters: AdapterFactory[] = [
+  OpenAIAdapter,
+  AnthropicAdapter,
+  GeminiAdapter,
+];

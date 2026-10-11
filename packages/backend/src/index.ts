@@ -1,9 +1,9 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
-import type { EventRepository } from './events/repository';
-import { EventService } from './events/service';
-import { ValidationErrorException } from './events/types';
-import type { EventFilters, EventStatus } from './events/types';
+import type { EventRepository } from './events/repository.js';
+import { EventService } from './events/service.js';
+import { ValidationErrorException } from './events/types.js';
+import type { EventFilters, EventStatus } from './events/types.js';
 import { timingSafeEqual } from 'node:crypto';
 
 interface BuildAppOptions {
@@ -12,7 +12,10 @@ interface BuildAppOptions {
   logger?: boolean;
 }
 
-export function buildApp(repository: EventRepository, options: BuildAppOptions) {
+export function buildApp(
+  repository: EventRepository,
+  options: BuildAppOptions,
+) {
   const app = Fastify({
     logger:
       options.logger === false
@@ -114,23 +117,38 @@ function parseQuery(query: Record<string, unknown>) {
     to: parseDate(query.to, 'to'),
   };
 
-  if (filters.from && filters.to && filters.from.getTime() >= filters.to.getTime()) {
+  if (
+    filters.from &&
+    filters.to &&
+    filters.from.getTime() >= filters.to.getTime()
+  ) {
     throw new QueryValidationError('from must be earlier than to');
   }
 
   const groupBy: 'model' | undefined =
-    query.groupBy === undefined ? undefined : query.groupBy === 'model' ? 'model' : invalid('groupBy');
+    query.groupBy === undefined
+      ? undefined
+      : query.groupBy === 'model'
+        ? 'model'
+        : invalid('groupBy');
   return { filters, pagination: { limit, offset }, groupBy };
 }
 
-function parseInteger(value: unknown, fallback: number, min: number, max: number): number {
+function parseInteger(
+  value: unknown,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
   if (value === undefined) return fallback;
   if (typeof value !== 'string' || !/^\d+$/.test(value)) {
     throw new QueryValidationError('numeric query values are invalid');
   }
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) {
-    throw new QueryValidationError(`numeric query values must be between ${min} and ${max}`);
+    throw new QueryValidationError(
+      `numeric query values must be between ${min} and ${max}`,
+    );
   }
   return parsed;
 }
@@ -156,7 +174,8 @@ function parseDate(value: unknown, field: string): Date | undefined {
   const date = parseOptionalString(value);
   if (date === undefined) return undefined;
   const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime())) throw new QueryValidationError(`${field} must be an ISO date`);
+  if (Number.isNaN(parsed.getTime()))
+    throw new QueryValidationError(`${field} must be an ISO date`);
   return parsed;
 }
 

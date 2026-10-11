@@ -2,7 +2,6 @@ import { EventQueue, INITIAL_RETRY_AFTER_MS } from '#/queue';
 import type { LumenEvent } from '#/types';
 
 function createEvent(overrides: Partial<LumenEvent> = {}): LumenEvent {
-
   return {
     traceId: 'trace-1',
     response: {
@@ -17,7 +16,6 @@ function createEvent(overrides: Partial<LumenEvent> = {}): LumenEvent {
     },
     createdAt: new Date().toISOString(),
     ...overrides,
-    
   };
 }
 
@@ -80,7 +78,11 @@ describe('EventQueue', () => {
       .mockRejectedValueOnce(new Error('network error'))
       .mockResolvedValueOnce(undefined);
 
-    const queue = new EventQueue({ sendBatch, maxBatchSize: 1, flushIntervalMs: 500 });
+    const queue = new EventQueue({
+      sendBatch,
+      maxBatchSize: 1,
+      flushIntervalMs: 500,
+    });
     queue.start();
 
     queue.enqueue(createEvent());

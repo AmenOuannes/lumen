@@ -13,7 +13,9 @@ export function StatusBadge({ status }: StatusBadgeProps) {
         padding: '2px 8px',
         borderRadius: 999,
         color: isError ? 'var(--error)' : 'var(--success)',
-        background: isError ? 'rgba(240,106,106,0.12)' : 'rgba(76,195,138,0.12)',
+        background: isError
+          ? 'rgba(240,106,106,0.12)'
+          : 'rgba(76,195,138,0.12)',
       }}
     >
       {status}

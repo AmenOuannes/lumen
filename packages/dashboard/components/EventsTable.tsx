@@ -1,7 +1,12 @@
 'use client';
 
 import { useEvents } from '@/lib/hooks';
-import { formatCost, formatLatency, formatTimestamp, formatTokens } from '@/lib/format';
+import {
+  formatCost,
+  formatLatency,
+  formatTimestamp,
+  formatTokens,
+} from '@/lib/format';
 import { StatusBadge } from './StatusBadge';
 
 const cellStyle: React.CSSProperties = {
@@ -23,7 +28,11 @@ export function EventsTable() {
   }
 
   if (loading) {
-    return <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Loading events…</p>;
+    return (
+      <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
+        Loading events…
+      </p>
+    );
   }
 
   const events = data?.events ?? [];
@@ -45,9 +54,18 @@ export function EventsTable() {
         background: 'var(--surface)',
       }}
     >
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+      <table
+        style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}
+      >
         <thead>
-          <tr style={{ color: 'var(--text-muted)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <tr
+            style={{
+              color: 'var(--text-muted)',
+              fontSize: 11,
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
+            }}
+          >
             <th style={cellStyle}>Time</th>
             <th style={cellStyle}>Status</th>
             <th style={cellStyle}>Provider</th>
@@ -68,17 +86,44 @@ export function EventsTable() {
                 <StatusBadge status={event.response.status} />
               </td>
               <td style={cellStyle}>{event.response.provider}</td>
-              <td style={{ ...cellStyle, fontFamily: 'monospace' }}>{event.response.model}</td>
-              <td style={{ ...cellStyle, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+              <td style={{ ...cellStyle, fontFamily: 'monospace' }}>
+                {event.response.model}
+              </td>
+              <td
+                style={{
+                  ...cellStyle,
+                  textAlign: 'right',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
                 {formatLatency(event.response.latencyMs)}
               </td>
-              <td style={{ ...cellStyle, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+              <td
+                style={{
+                  ...cellStyle,
+                  textAlign: 'right',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
                 {formatTokens(event.response.totalTokens)}
               </td>
-              <td style={{ ...cellStyle, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+              <td
+                style={{
+                  ...cellStyle,
+                  textAlign: 'right',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
                 {formatCost(event.response.costUsd)}
               </td>
-              <td style={{ ...cellStyle, color: 'var(--text-muted)', fontFamily: 'monospace', fontSize: 11 }}>
+              <td
+                style={{
+                  ...cellStyle,
+                  color: 'var(--text-muted)',
+                  fontFamily: 'monospace',
+                  fontSize: 11,
+                }}
+              >
                 {event.traceId.slice(0, 8)}
               </td>
             </tr>

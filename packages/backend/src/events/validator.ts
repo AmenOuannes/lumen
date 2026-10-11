@@ -1,6 +1,9 @@
-import type { LumenEvent, ValidationError } from './types';
+import type { LumenEvent, ValidationError } from './types.js';
 
-export function validateEvents(body: unknown): { events: LumenEvent[]; errors: ValidationError[] } {
+export function validateEvents(body: unknown): {
+  events: LumenEvent[];
+  errors: ValidationError[];
+} {
   const errors: ValidationError[] = [];
 
   if (!isObject(body)) {
@@ -37,7 +40,10 @@ function validateEvent(event: unknown, index: number): ValidationError[] {
 
   const traceId = (event as Record<string, unknown>).traceId;
   if (typeof traceId !== 'string') {
-    errors.push({ field: `${prefix}.traceId`, message: 'traceId must be a string' });
+    errors.push({
+      field: `${prefix}.traceId`,
+      message: 'traceId must be a string',
+    });
   }
 
   const response = (event as Record<string, unknown>).response;
@@ -45,19 +51,31 @@ function validateEvent(event: unknown, index: number): ValidationError[] {
 
   const createdAt = (event as Record<string, unknown>).createdAt;
   if (typeof createdAt !== 'string') {
-    errors.push({ field: `${prefix}.createdAt`, message: 'createdAt must be a string' });
+    errors.push({
+      field: `${prefix}.createdAt`,
+      message: 'createdAt must be a string',
+    });
   } else if (Number.isNaN(Date.parse(createdAt))) {
-    errors.push({ field: `${prefix}.createdAt`, message: 'createdAt must be an ISO date' });
+    errors.push({
+      field: `${prefix}.createdAt`,
+      message: 'createdAt must be an ISO date',
+    });
   }
 
   return errors;
 }
 
-function validateResponse(response: unknown, prefix: string): ValidationError[] {
+function validateResponse(
+  response: unknown,
+  prefix: string,
+): ValidationError[] {
   const errors: ValidationError[] = [];
 
   if (!isObject(response)) {
-    errors.push({ field: `${prefix}.response`, message: 'response must be an object' });
+    errors.push({
+      field: `${prefix}.response`,
+      message: 'response must be an object',
+    });
     return errors;
   }
 
@@ -65,21 +83,36 @@ function validateResponse(response: unknown, prefix: string): ValidationError[] 
   for (const field of requiredStringFields) {
     const value = (response as Record<string, unknown>)[field];
     if (typeof value !== 'string') {
-      errors.push({ field: `${prefix}.response.${field}`, message: `${field} must be a string` });
+      errors.push({
+        field: `${prefix}.response.${field}`,
+        message: `${field} must be a string`,
+      });
     }
   }
 
-  const requiredNumberFields = ['promptTokens', 'completionTokens', 'totalTokens', 'costUsd', 'latencyMs'];
+  const requiredNumberFields = [
+    'promptTokens',
+    'completionTokens',
+    'totalTokens',
+    'costUsd',
+    'latencyMs',
+  ];
   for (const field of requiredNumberFields) {
     const value = (response as Record<string, unknown>)[field];
     if (typeof value !== 'number') {
-      errors.push({ field: `${prefix}.response.${field}`, message: `${field} must be a number` });
+      errors.push({
+        field: `${prefix}.response.${field}`,
+        message: `${field} must be a number`,
+      });
     }
   }
 
   const status = (response as Record<string, unknown>).status;
   if (status !== 'success' && status !== 'error') {
-    errors.push({ field: `${prefix}.response.status`, message: 'status must be "success" or "error"' });
+    errors.push({
+      field: `${prefix}.response.status`,
+      message: 'status must be "success" or "error"',
+    });
   }
 
   return errors;

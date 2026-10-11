@@ -1,5 +1,5 @@
-import { validateEvents } from './validator';
-import type { LumenEvent } from './types';
+import { validateEvents } from './validator.js';
+import type { LumenEvent } from './types.js';
 
 function createEvent(overrides: Partial<LumenEvent> = {}): LumenEvent {
   return {
@@ -31,24 +31,35 @@ describe('validateEvents', () => {
     const { events, errors } = validateEvents(null);
 
     expect(events).toHaveLength(0);
-    expect(errors).toContainEqual({ field: 'body', message: 'Request body must be an object' });
+    expect(errors).toContainEqual({
+      field: 'body',
+      message: 'Request body must be an object',
+    });
   });
 
   it('rejects missing events array', () => {
     const { events, errors } = validateEvents({});
 
     expect(events).toHaveLength(0);
-    expect(errors).toContainEqual({ field: 'events', message: 'events must be an array' });
+    expect(errors).toContainEqual({
+      field: 'events',
+      message: 'events must be an array',
+    });
   });
 
   it('rejects events that are not objects', () => {
     const { errors } = validateEvents({ events: [null] });
 
-    expect(errors).toContainEqual({ field: 'events[0]', message: 'Event must be an object' });
+    expect(errors).toContainEqual({
+      field: 'events[0]',
+      message: 'Event must be an object',
+    });
   });
 
   it('rejects missing traceId', () => {
-    const { errors } = validateEvents({ events: [createEvent({ traceId: undefined })] });
+    const { errors } = validateEvents({
+      events: [createEvent({ traceId: undefined })],
+    });
 
     expect(errors).toContainEqual({
       field: 'events[0].traceId',
@@ -57,7 +68,13 @@ describe('validateEvents', () => {
   });
 
   it('rejects missing response', () => {
-    const { errors } = validateEvents({ events: [createEvent({ response: undefined as unknown as LumenEvent['response'] })] });
+    const { errors } = validateEvents({
+      events: [
+        createEvent({
+          response: undefined as unknown as LumenEvent['response'],
+        }),
+      ],
+    });
 
     expect(errors).toContainEqual({
       field: 'events[0].response',
@@ -67,7 +84,14 @@ describe('validateEvents', () => {
 
   it('rejects invalid status', () => {
     const { errors } = validateEvents({
-      events: [createEvent({ response: { ...createEvent().response, status: 'pending' as 'success' } })],
+      events: [
+        createEvent({
+          response: {
+            ...createEvent().response,
+            status: 'pending' as 'success',
+          },
+        }),
+      ],
     });
 
     expect(errors).toContainEqual({
@@ -77,7 +101,9 @@ describe('validateEvents', () => {
   });
 
   it('rejects an invalid creation date', () => {
-    const { errors } = validateEvents({ events: [createEvent({ createdAt: 'not-a-date' })] });
+    const { errors } = validateEvents({
+      events: [createEvent({ createdAt: 'not-a-date' })],
+    });
 
     expect(errors).toContainEqual({
       field: 'events[0].createdAt',
@@ -87,7 +113,14 @@ describe('validateEvents', () => {
 
   it('rejects non-numeric token fields', () => {
     const { errors } = validateEvents({
-      events: [createEvent({ response: { ...createEvent().response, promptTokens: '10' as unknown as number } })],
+      events: [
+        createEvent({
+          response: {
+            ...createEvent().response,
+            promptTokens: '10' as unknown as number,
+          },
+        }),
+      ],
     });
 
     expect(errors).toContainEqual({

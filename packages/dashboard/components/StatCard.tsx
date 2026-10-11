@@ -17,13 +17,28 @@ export function StatCard({ label, value, hint }: StatCardProps) {
         gap: 4,
       }}
     >
-      <span style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+      <span
+        style={{
+          fontSize: 12,
+          color: 'var(--text-muted)',
+          textTransform: 'uppercase',
+          letterSpacing: '0.04em',
+        }}
+      >
         {label}
       </span>
-      <span style={{ fontSize: 24, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+      <span
+        style={{
+          fontSize: 24,
+          fontWeight: 600,
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
         {value}
       </span>
-      {hint ? <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{hint}</span> : null}
+      {hint ? (
+        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{hint}</span>
+      ) : null}
     </div>
   );
 }

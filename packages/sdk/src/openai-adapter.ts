@@ -37,7 +37,9 @@ export class OpenAIAdapter implements LLMClient {
     onError: (error: unknown, startedAt: number) => void,
   ): T {
     const client = provider as OpenAIClient;
-    const original = client.chat.completions.create.bind(client.chat.completions);
+    const original = client.chat.completions.create.bind(
+      client.chat.completions,
+    );
     client.chat.completions.create = async (args) => {
       const startedAt = onStart();
       try {
@@ -58,9 +60,10 @@ export class OpenAIAdapter implements LLMClient {
       provider !== null &&
       'chat' in provider &&
       typeof (provider as Record<string, unknown>).chat === 'object' &&
-      (provider as { chat: { completions?: unknown } }).chat.completions !== undefined &&
-      typeof (provider as { chat: { completions: { create?: unknown } } }).chat.completions
-        .create === 'function'
+      (provider as { chat: { completions?: unknown } }).chat.completions !==
+        undefined &&
+      typeof (provider as { chat: { completions: { create?: unknown } } }).chat
+        .completions.create === 'function'
     );
   }
 
@@ -80,7 +83,10 @@ export class OpenAIAdapter implements LLMClient {
   computeCost(raw: LLMRawResponse): number {
     const baseModel = this.getBaseModelName(raw.model);
     const pricing = this.getPricing(baseModel);
-    return raw.promptTokens * pricing.prompt + raw.completionTokens * pricing.completion;
+    return (
+      raw.promptTokens * pricing.prompt +
+      raw.completionTokens * pricing.completion
+    );
   }
 
   normalizeSuccessResponse(response: unknown): LLMRawResponse {
@@ -117,8 +123,9 @@ function isOpenAICompatible(provider: unknown): provider is OpenAIClient {
     provider !== null &&
     'chat' in provider &&
     typeof (provider as Record<string, unknown>).chat === 'object' &&
-    (provider as { chat: { completions?: unknown } }).chat.completions !== undefined &&
-    typeof (provider as { chat: { completions: { create?: unknown } } }).chat.completions.create ===
-      'function'
+    (provider as { chat: { completions?: unknown } }).chat.completions !==
+      undefined &&
+    typeof (provider as { chat: { completions: { create?: unknown } } }).chat
+      .completions.create === 'function'
   );
 }
