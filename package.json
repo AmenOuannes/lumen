@@ -1,6 +1,6 @@
 {
   "name": "@lumen/root",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Lumen monorepo root",
   "workspaces": [
@@ -9,13 +9,23 @@
     "packages/dashboard"
   ],
   "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "npm run sdk:test:unit && npm run backend:test",
+    "test:integration": "npm run sdk:test:integration",
+    "build": "npm run sdk:build && npm run backend:build && npm run dashboard:build",
     "sdk:dev": "npm run dev --workspace=packages/sdk",
     "sdk:test": "npm test --workspace=packages/sdk",
+    "sdk:test:unit": "npm test --workspace=packages/sdk -- --testPathIgnorePatterns=src/tests/integration/",
+    "sdk:test:integration": "npm test --workspace=packages/sdk -- src/tests/integration",
     "sdk:build": "npm run build --workspace=packages/sdk",
     "backend:dev": "npm run dev --workspace=packages/backend",
     "backend:build": "npm run build --workspace=packages/backend",
     "backend:test": "npm test --workspace=packages/backend",
     "dashboard:dev": "npm run dev --workspace=packages/dashboard",
     "dashboard:build": "npm run build --workspace=packages/dashboard"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10"
   }
 }

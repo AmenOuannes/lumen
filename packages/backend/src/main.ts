@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
-import { buildApp } from './index';
-import { InMemoryEventRepository } from './events/in-memory-repository';
-import { PrismaEventRepository } from './events/prisma-repository';
+import { buildApp } from './index.js';
+import { InMemoryEventRepository } from './events/in-memory-repository.js';
+import { PrismaEventRepository } from './events/prisma-repository.js';
 
 const PORT = Number(process.env.PORT ?? '3001');
 const API_KEY = process.env.LUMEN_API_KEY;
@@ -12,7 +12,9 @@ if (!API_KEY) {
 
 function createRepository() {
   if (!process.env.DATABASE_URL) {
-    console.warn('[lumen-backend] DATABASE_URL not set; using in-memory repository');
+    console.warn(
+      '[lumen-backend] DATABASE_URL not set; using in-memory repository',
+    );
     return new InMemoryEventRepository();
   }
 

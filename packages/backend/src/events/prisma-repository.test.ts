@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
-import { PrismaEventRepository } from './prisma-repository';
+import { PrismaEventRepository } from './prisma-repository.js';
 
 function createPrismaMock() {
   return {
@@ -38,7 +38,9 @@ describe('PrismaEventRepository', () => {
       },
     ]);
     prisma.event.count.mockResolvedValue(1);
-    const repository = new PrismaEventRepository(prisma as unknown as PrismaClient);
+    const repository = new PrismaEventRepository(
+      prisma as unknown as PrismaClient,
+    );
 
     const result = await repository.findMany(
       {
@@ -77,7 +79,9 @@ describe('PrismaEventRepository', () => {
       _avg: { latencyMs: 200 },
     });
     prisma.event.count.mockResolvedValue(0);
-    const repository = new PrismaEventRepository(prisma as unknown as PrismaClient);
+    const repository = new PrismaEventRepository(
+      prisma as unknown as PrismaClient,
+    );
 
     const summary = await repository.summarize({ status: 'success' });
 
@@ -105,9 +109,14 @@ describe('PrismaEventRepository', () => {
         },
       ])
       .mockResolvedValueOnce([]);
-    const repository = new PrismaEventRepository(prisma as unknown as PrismaClient);
+    const repository = new PrismaEventRepository(
+      prisma as unknown as PrismaClient,
+    );
 
-    const summary = await repository.summarize({ provider: 'openai', status: 'success' }, 'model');
+    const summary = await repository.summarize(
+      { provider: 'openai', status: 'success' },
+      'model',
+    );
 
     expect(prisma.event.groupBy).toHaveBeenLastCalledWith({
       by: ['model'],

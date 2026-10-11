@@ -1,13 +1,13 @@
-import type { EventRepository } from './repository';
+import type { EventRepository } from './repository.js';
 import type {
   EventFilters,
   EventPage,
   EventPagination,
   LumenEvent,
   MetricsSummary,
-} from './types';
-import { ValidationErrorException } from './types';
-import { validateEvents } from './validator';
+} from './types.js';
+import { ValidationErrorException } from './types.js';
+import { validateEvents } from './validator.js';
 
 export class EventService {
   constructor(private repository: EventRepository) {}
@@ -29,11 +29,17 @@ export class EventService {
     return page.events;
   }
 
-  async findMany(filters: EventFilters, pagination: EventPagination): Promise<EventPage> {
+  async findMany(
+    filters: EventFilters,
+    pagination: EventPagination,
+  ): Promise<EventPage> {
     return this.repository.findMany(filters, pagination);
   }
 
-  async summarize(filters: EventFilters = {}, groupBy?: 'model'): Promise<MetricsSummary> {
+  async summarize(
+    filters: EventFilters = {},
+    groupBy?: 'model',
+  ): Promise<MetricsSummary> {
     return this.repository.summarize(filters, groupBy);
   }
 }

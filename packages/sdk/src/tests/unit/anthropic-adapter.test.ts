@@ -8,8 +8,14 @@ function createClient(response: unknown) {
 
 describe('AnthropicAdapter', () => {
   it('detects Anthropic-shaped clients', () => {
-    expect(AnthropicAdapter.supports({ messages: { create: jest.fn() } })).toBe(true);
-    expect(AnthropicAdapter.supports({ chat: { completions: { create: jest.fn() } } })).toBe(false);
+    expect(AnthropicAdapter.supports({ messages: { create: jest.fn() } })).toBe(
+      true,
+    );
+    expect(
+      AnthropicAdapter.supports({
+        chat: { completions: { create: jest.fn() } },
+      }),
+    ).toBe(false);
   });
 
   it('normalizes responses and computes known model pricing', async () => {
@@ -20,7 +26,10 @@ describe('AnthropicAdapter', () => {
       }),
     );
 
-    const response = await adapter.generateResponse({ model: 'claude-3-5-sonnet', prompt: 'Hello' });
+    const response = await adapter.generateResponse({
+      model: 'claude-3-5-sonnet',
+      prompt: 'Hello',
+    });
 
     expect(response).toEqual({
       provider: 'anthropic',
@@ -44,9 +53,15 @@ describe('AnthropicAdapter', () => {
       max_tokens: 1024,
       messages: [{ role: 'user', content: 'Hello' }],
     });
-    expect(adapter.computeCost({
-      provider: 'anthropic', model: 'custom-model', promptTokens: 10,
-      completionTokens: 5, totalTokens: 15, status: 'success',
-    })).toBe(0);
+    expect(
+      adapter.computeCost({
+        provider: 'anthropic',
+        model: 'custom-model',
+        promptTokens: 10,
+        completionTokens: 5,
+        totalTokens: 15,
+        status: 'success',
+      }),
+    ).toBe(0);
   });
 });

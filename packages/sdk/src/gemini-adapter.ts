@@ -84,20 +84,29 @@ export class GeminiAdapter implements LLMClient {
 
   computeCost(raw: LLMRawResponse): number {
     const pricing = findPricing(PRICES, raw.model);
-    return raw.promptTokens * pricing.prompt + raw.completionTokens * pricing.completion;
+    return (
+      raw.promptTokens * pricing.prompt +
+      raw.completionTokens * pricing.completion
+    );
   }
 }
 
 function hasMethod(value: unknown, property: string, method: string): boolean {
   if (typeof value !== 'object' || value === null) return false;
   const child = (value as Record<string, unknown>)[property];
-  return typeof child === 'object' && child !== null && typeof (child as Record<string, unknown>)[method] === 'function';
+  return (
+    typeof child === 'object' &&
+    child !== null &&
+    typeof (child as Record<string, unknown>)[method] === 'function'
+  );
 }
 
 function findPricing(
   prices: Record<string, { prompt: number; completion: number }>,
   model: string,
 ): { prompt: number; completion: number } {
-  const base = Object.keys(prices).sort((a, b) => b.length - a.length).find((name) => model === name || model.startsWith(`${name}-`));
+  const base = Object.keys(prices)
+    .sort((a, b) => b.length - a.length)
+    .find((name) => model === name || model.startsWith(`${name}-`));
   return base === undefined ? { prompt: 0, completion: 0 } : prices[base]!;
 }

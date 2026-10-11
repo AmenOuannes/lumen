@@ -44,19 +44,30 @@ const response = await openai.chat.completions.create({
 ### 3. Run the dashboard locally
 
 ```bash
-cd lumen
-export LUMEN_API_KEY=replace-with-a-long-random-secret
-export LUMEN_API_URL=http://localhost:3001
-export LUMEN_CORS_ORIGIN=http://localhost:3000
 npm install
-docker-compose up -d
-npx prisma migrate dev --schema packages/backend/prisma/schema.prisma
-npm run backend:dev         # http://localhost:3001
-npm run dashboard:dev       # http://localhost:3000
+export LUMEN_API_KEY="$(openssl rand -hex 32)"
+docker compose up --build
 ```
 
-The backend requires `Authorization: Bearer $LUMEN_API_KEY` for all `/v1/*`
-requests. `/health` remains public.
+Compose starts PostgreSQL, applies Prisma migrations, and starts the backend and
+dashboard. Open <http://localhost:3000> for the dashboard and
+<http://localhost:3001/health> for the backend health check. The backend
+requires `Authorization: Bearer $LUMEN_API_KEY` for all `/v1/*` requests.
+`/health` remains public. To stop the stack, press `Ctrl+C`; use
+`docker compose down -v` to also delete the local database volume.
+
+To run the apps without Docker, start PostgreSQL separately, set
+`DATABASE_URL`, `LUMEN_API_KEY`, and `LUMEN_CORS_ORIGIN`, apply migrations with
+`npx prisma migrate dev --schema packages/backend/prisma/schema.prisma`, then
+run `npm run backend:dev` and `npm run dashboard:dev` in separate terminals.
+
+### Checks and release
+
+Run `npm run format:check`, `npm run test:unit`, `npm run test:integration`,
+and `npm run build` before you open a pull request. CI runs these checks and
+builds the Docker Compose stack. After the release changes merge to `main`, push
+a version tag such as `v0.1.0`; GitHub Actions creates a release with generated
+release notes.
 
 ---
 
@@ -80,11 +91,11 @@ Lumen Backend (Node.js)    ← ingests events, serves metrics
 
 ## Packages
 
-| Package | Description |
-|---|---|
-| [`packages/sdk`](./packages/sdk) | TypeScript SDK for instrumenting LLM calls |
-| [`packages/backend`](./packages/backend) | Fastify API for event ingestion and metrics |
-| [`packages/dashboard`](./packages/dashboard) | Next.js 15 dashboard |
+| Package                                      | Description                                 |
+| -------------------------------------------- | ------------------------------------------- |
+| [`packages/sdk`](./packages/sdk)             | TypeScript SDK for instrumenting LLM calls  |
+| [`packages/backend`](./packages/backend)     | Fastify API for event ingestion and metrics |
+| [`packages/dashboard`](./packages/dashboard) | Next.js 15 dashboard                        |
 
 ---
 

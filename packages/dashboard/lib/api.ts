@@ -3,7 +3,9 @@ import type { LumenEvent, MetricsSummary } from './types';
 async function get<T>(path: string): Promise<T> {
   const response = await fetch(path);
   if (!response.ok) {
-    throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+    throw new Error(
+      `API request failed: ${response.status} ${response.statusText}`,
+    );
   }
   return response.json() as Promise<T>;
 }

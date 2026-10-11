@@ -1,12 +1,12 @@
 import { PrismaClient, type Prisma } from '@prisma/client';
-import type { EventRepository } from './repository';
+import type { EventRepository } from './repository.js';
 import type {
   EventFilters,
   EventPage,
   EventPagination,
   LumenEvent,
   MetricsSummary,
-} from './types';
+} from './types.js';
 
 export class PrismaEventRepository implements EventRepository {
   constructor(private prisma: PrismaClient) {}
@@ -33,7 +33,10 @@ export class PrismaEventRepository implements EventRepository {
     await this.prisma.event.createMany({ data });
   }
 
-  async findMany(filters: EventFilters, pagination: EventPagination): Promise<EventPage> {
+  async findMany(
+    filters: EventFilters,
+    pagination: EventPagination,
+  ): Promise<EventPage> {
     const where = toWhere(filters);
     const [rows, total] = await Promise.all([
       this.prisma.event.findMany({
@@ -47,32 +50,37 @@ export class PrismaEventRepository implements EventRepository {
 
     return {
       events: rows.map((row) => ({
-      traceId: row.traceId,
-      spanId: row.spanId ?? undefined,
-      parentSpanId: row.parentSpanId ?? undefined,
-      response: {
-        provider: row.provider,
-        model: row.model,
-        promptTokens: row.promptTokens,
-        completionTokens: row.completionTokens,
-        totalTokens: row.totalTokens,
-        costUsd: row.costUsd,
-        latencyMs: row.latencyMs,
-        status: row.status as LumenEvent['response']['status'],
-        errorMessage: row.errorMessage ?? undefined,
-        errorType: row.errorType ?? undefined,
-        metadata: (row.metadata as Record<string, unknown> | null) ?? undefined,
-      },
-      createdAt: row.createdAt.toISOString(),
+        traceId: row.traceId,
+        spanId: row.spanId ?? undefined,
+        parentSpanId: row.parentSpanId ?? undefined,
+        response: {
+          provider: row.provider,
+          model: row.model,
+          promptTokens: row.promptTokens,
+          completionTokens: row.completionTokens,
+          totalTokens: row.totalTokens,
+          costUsd: row.costUsd,
+          latencyMs: row.latencyMs,
+          status: row.status as LumenEvent['response']['status'],
+          errorMessage: row.errorMessage ?? undefined,
+          errorType: row.errorType ?? undefined,
+          metadata:
+            (row.metadata as Record<string, unknown> | null) ?? undefined,
+        },
+        createdAt: row.createdAt.toISOString(),
       })),
       total,
     };
   }
 
-  async summarize(filters: EventFilters = {}, groupBy?: 'model'): Promise<MetricsSummary> {
+  async summarize(
+    filters: EventFilters = {},
+    groupBy?: 'model',
+  ): Promise<MetricsSummary> {
     const where = toWhere(filters);
     const [aggregate, errorCount] = await Promise.all([
-      this.prisma.event.aggregate({ where,
+      this.prisma.event.aggregate({
+        where,
         _count: { _all: true },
         _sum: { costUsd: true, totalTokens: true },
         _avg: { latencyMs: true },
@@ -115,7 +123,9 @@ export class PrismaEventRepository implements EventRepository {
           _count: { _all: true },
         }),
       ]);
-      const errorsByModel = new Map(modelErrors.map((row) => [row.model, row._count._all]));
+      const errorsByModel = new Map(
+        modelErrors.map((row) => [row.model, row._count._all]),
+      );
       summary.groups = Object.fromEntries(
         modelAggregates.map((row) => [
           row.model,
@@ -139,7 +149,7 @@ function toWhere(filters: EventFilters): Prisma.EventWhereInput {
     ...(filters.provider ? { provider: filters.provider } : {}),
     ...(filters.model ? { model: filters.model } : {}),
     ...(filters.status ? { status: filters.status } : {}),
-    ...((filters.from || filters.to)
+    ...(filters.from || filters.to
       ? {
           createdAt: {
             ...(filters.from ? { gte: filters.from } : {}),

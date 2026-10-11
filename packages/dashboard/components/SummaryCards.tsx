@@ -1,7 +1,12 @@
 'use client';
 
 import { useSummary } from '@/lib/hooks';
-import { formatCost, formatLatency, formatPercent, formatTokens } from '@/lib/format';
+import {
+  formatCost,
+  formatLatency,
+  formatPercent,
+  formatTokens,
+} from '@/lib/format';
 import { StatCard } from './StatCard';
 
 export function SummaryCards() {
@@ -10,7 +15,8 @@ export function SummaryCards() {
   if (error) {
     return (
       <p style={{ color: 'var(--error)', fontSize: 13 }}>
-        Could not load metrics: {error}. Is the backend running on the configured LUMEN_API_URL?
+        Could not load metrics: {error}. Is the backend running on the
+        configured LUMEN_API_URL?
       </p>
     );
   }

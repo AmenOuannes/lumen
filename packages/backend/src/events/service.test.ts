@@ -1,7 +1,7 @@
-import { EventService } from './service';
-import { InMemoryEventRepository } from './in-memory-repository';
-import { ValidationErrorException } from './types';
-import type { LumenEvent } from './types';
+import { EventService } from './service.js';
+import { InMemoryEventRepository } from './in-memory-repository.js';
+import { ValidationErrorException } from './types.js';
+import type { LumenEvent } from './types.js';
 
 function createEvent(overrides: Partial<LumenEvent> = {}): LumenEvent {
   return {
@@ -48,9 +48,18 @@ describe('EventService', () => {
     it('returns events newest-first up to the limit', async () => {
       await service.ingest({
         events: [
-          createEvent({ traceId: 'trace-old', createdAt: '2026-01-01T00:00:00.000Z' }),
-          createEvent({ traceId: 'trace-mid', createdAt: '2026-01-02T00:00:00.000Z' }),
-          createEvent({ traceId: 'trace-new', createdAt: '2026-01-03T00:00:00.000Z' }),
+          createEvent({
+            traceId: 'trace-old',
+            createdAt: '2026-01-01T00:00:00.000Z',
+          }),
+          createEvent({
+            traceId: 'trace-mid',
+            createdAt: '2026-01-02T00:00:00.000Z',
+          }),
+          createEvent({
+            traceId: 'trace-new',
+            createdAt: '2026-01-03T00:00:00.000Z',
+          }),
         ],
       });
 
@@ -85,7 +94,12 @@ describe('EventService', () => {
       await service.ingest({
         events: [
           createEvent({
-            response: { ...createEvent().response, costUsd: 0.5, latencyMs: 100, totalTokens: 10 },
+            response: {
+              ...createEvent().response,
+              costUsd: 0.5,
+              latencyMs: 100,
+              totalTokens: 10,
+            },
           }),
           createEvent({
             response: {

@@ -34,7 +34,9 @@ import { GoogleGenAI } from '@google/genai';
 import { Lumen } from 'lumen-sdk';
 
 const lumen = new Lumen({ apiKey: 'lmn_...' });
-const google = lumen.wrap(new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }));
+const google = lumen.wrap(
+  new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }),
+);
 await google.models.generateContent({
   model: 'gemini-2.5-flash',
   contents: 'Hello',

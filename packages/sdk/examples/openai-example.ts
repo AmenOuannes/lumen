@@ -17,7 +17,9 @@ async function main() {
             completion_tokens: 5,
             total_tokens: 15,
           },
-          choices: [{ message: { role: 'assistant', content: 'Hello, world!' } }],
+          choices: [
+            { message: { role: 'assistant', content: 'Hello, world!' } },
+          ],
         }),
       },
     },

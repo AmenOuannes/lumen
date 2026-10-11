@@ -21,7 +21,10 @@ describe('SDK integration', () => {
   }
 
   function retryWaitMs(attempt: number): number {
-    return INITIAL_RETRY_AFTER_MS * RETRY_MULTIPLIER ** attempt + RETRY_WAIT_BUFFER_MS;
+    return (
+      INITIAL_RETRY_AFTER_MS * RETRY_MULTIPLIER ** attempt +
+      RETRY_WAIT_BUFFER_MS
+    );
   }
 
   beforeEach(() => {
@@ -108,9 +111,12 @@ describe('SDK integration', () => {
     const requestInit = (global.fetch as jest.Mock).mock.calls[0][1];
     const body = JSON.parse(requestInit.body as string);
     expect(body.events).toHaveLength(3);
-    expect(body.events.map((event: { response: { latencyMs: number } }) => event.response.latencyMs)).toEqual(
-      expect.arrayContaining([expect.any(Number)]),
-    );
+    expect(
+      body.events.map(
+        (event: { response: { latencyMs: number } }) =>
+          event.response.latencyMs,
+      ),
+    ).toEqual(expect.arrayContaining([expect.any(Number)]));
   });
 
   it('flushes a single event on interval', async () => {

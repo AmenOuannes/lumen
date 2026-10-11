@@ -1,11 +1,11 @@
-import type { EventRepository } from './repository';
+import type { EventRepository } from './repository.js';
 import type {
   EventFilters,
   EventPage,
   EventPagination,
   LumenEvent,
   MetricsSummary,
-} from './types';
+} from './types.js';
 
 export class InMemoryEventRepository implements EventRepository {
   private events: LumenEvent[] = [];
@@ -14,8 +14,13 @@ export class InMemoryEventRepository implements EventRepository {
     this.events.push(...events);
   }
 
-  async findMany(filters: EventFilters, pagination: EventPagination): Promise<EventPage> {
-    const filtered = this.events.filter((event) => matchesFilters(event, filters));
+  async findMany(
+    filters: EventFilters,
+    pagination: EventPagination,
+  ): Promise<EventPage> {
+    const filtered = this.events.filter((event) =>
+      matchesFilters(event, filters),
+    );
     const events = filtered
       .sort(
         (a, b) =>
@@ -27,13 +32,20 @@ export class InMemoryEventRepository implements EventRepository {
     return { events, total: filtered.length };
   }
 
-  async summarize(filters: EventFilters = {}, groupBy?: 'model'): Promise<MetricsSummary> {
-    const filtered = this.events.filter((event) => matchesFilters(event, filters));
+  async summarize(
+    filters: EventFilters = {},
+    groupBy?: 'model',
+  ): Promise<MetricsSummary> {
+    const filtered = this.events.filter((event) =>
+      matchesFilters(event, filters),
+    );
     const summary = summarizeEvents(filtered);
 
     if (groupBy === 'model') {
       const groups: Record<string, MetricsSummary> = {};
-      for (const model of new Set(filtered.map((event) => event.response.model))) {
+      for (const model of new Set(
+        filtered.map((event) => event.response.model),
+      )) {
         groups[model] = summarizeEvents(
           filtered.filter((event) => event.response.model === model),
         );
@@ -70,12 +82,24 @@ function matchesFilters(event: LumenEvent, filters: EventFilters): boolean {
 function summarizeEvents(events: LumenEvent[]): MetricsSummary {
   const totalEvents = events.length;
   if (totalEvents === 0) {
-    return { totalEvents: 0, totalCostUsd: 0, avgLatencyMs: 0, errorRate: 0, totalTokens: 0 };
+    return {
+      totalEvents: 0,
+      totalCostUsd: 0,
+      avgLatencyMs: 0,
+      errorRate: 0,
+      totalTokens: 0,
+    };
   }
 
   const totalCostUsd = events.reduce((sum, e) => sum + e.response.costUsd, 0);
-  const totalLatencyMs = events.reduce((sum, e) => sum + e.response.latencyMs, 0);
-  const totalTokens = events.reduce((sum, e) => sum + e.response.totalTokens, 0);
+  const totalLatencyMs = events.reduce(
+    (sum, e) => sum + e.response.latencyMs,
+    0,
+  );
+  const totalTokens = events.reduce(
+    (sum, e) => sum + e.response.totalTokens,
+    0,
+  );
   const errorCount = events.filter((e) => e.response.status === 'error').length;
 
   return {
